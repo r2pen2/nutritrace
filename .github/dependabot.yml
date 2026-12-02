@@ -1,0 +1,15 @@
+# Dependabot: weekly version updates, minor+patch grouped into one PR per ecosystem.
+# Security updates are enabled in the repo settings and arrive on their own.
+version: 2
+updates:
+  # Fork of TraceApps/nutritrace: app dependencies follow upstream merges, not Dependabot.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "America/New_York"
+    groups:
+      github-actions-minor-patch:
+        update-types: ["minor", "patch"]
