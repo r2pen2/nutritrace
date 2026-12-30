@@ -1,0 +1,34 @@
+{
+  "imagePrefix": "nutritrace",
+  "qaHostDomain": "joed.dev",
+  "sharedPaths": [],
+  "apps": [
+    {
+      "app": "nutritrace",
+      "port": 3001,
+      "kind": "express",
+      "dockerfile": "Dockerfile",
+      "compose": "deploy/compose.yml",
+      "serviceDir": "nutritrace",
+      "image": true,
+      "imageName": "nutritrace",
+      "host": "fit.joed.dev",
+      "imageTagEnv": "NUTRITRACE_IMAGE_TAG",
+      "qa": false,
+      "watchPaths": [
+        "src/",
+        "server/",
+        "public/",
+        "scripts/postinstall.cjs",
+        "index.html",
+        "vite.config.js",
+        "package.json",
+        "package-lock.json",
+        "Dockerfile",
+        ".dockerignore",
+        "deploy/",
+        ".github/workflows/publish.yml"
+      ]
+    }
+  ]
+}
