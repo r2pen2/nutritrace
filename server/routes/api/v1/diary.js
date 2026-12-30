@@ -12,7 +12,7 @@ import { logSentence, VoiceLogError } from '../../../lib/voice-log.js';
 
 const router = Router();
 
-async function searchOff(query) {
+export async function searchOff(query) {
   if (isLocalOffEnabled()) {
     const local = await searchByName(query, { pageSize: 50 });
     if (local?.hits?.length || isLocalOffOnly()) return local?.hits || [];

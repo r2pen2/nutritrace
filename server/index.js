@@ -32,6 +32,7 @@ import apiV1Routes      from './routes/api/v1/index.js';
 import nutritionImportRoutes from './routes/nutrition-import.js';
 import offLocalRoutes from './routes/off-local.js';
 import updatesRoutes  from './routes/updates.js';
+import mcpRoutes      from './routes/mcp.js';
 import { logger }   from './logger.js';
 import { authenticate, userMgmtActive } from './middleware/auth.js';
 import { csrfProtect } from './middleware/csrf.js';
@@ -126,6 +127,9 @@ router.use('/uploads', express.static(uploadsPath, {
 router.use('/api/proxy', proxyRoutes);
 
 router.use(authenticate);   // attach req.user on every request
+// Gemini connector (/mcp and its OAuth sign-in). Before csrfProtect: the consent
+// form is plain HTML and checks the session's CSRF token itself.
+router.use(mcpRoutes);
 router.use(csrfProtect);   // CSRF protection for cookie-based sessions
 
 // ── Request logging ────────────────────────────────────────────────────────
