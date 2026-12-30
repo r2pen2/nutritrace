@@ -1,0 +1,44 @@
+# main → ghcr.io/r2pen2/nutritrace → glados (fit.joed.dev), through r2pen2/devops's shared deploy.
+# Never add a pull_request trigger that runs on glados: this repo is public.
+name: Publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      apps:
+        description: 'Apps to build/deploy, or "all"'
+        required: false
+        default: "all"
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: publish-nutritrace
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    uses: r2pen2/devops/.github/workflows/reusable-publish.yml@main
+    with:
+      catalog: deploy/apps.json
+      apps: ${{ github.event.inputs.apps || '' }}
+    secrets: inherit
+
+  check:
+    name: fit.joed.dev answers
+    needs: publish
+    runs-on: [self-hosted, glados]
+    steps:
+      - run: |
+          for _ in $(seq 1 30); do
+            if curl -fsS -m 5 -H 'Host: fit.joed.dev' http://127.0.0.1/api/health | grep -q '"ok":true'; then
+              sudo docker inspect nutritrace --format 'up: created={{.Created}} image={{.Image}}'; exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::NutriTrace isn't answering on fit.joed.dev"
+          sudo docker logs --tail 60 nutritrace; exit 1
