@@ -9,6 +9,7 @@ import meRouter from './me.js';
 import foodsRouter from './foods.js';
 import workoutsRouter from './workouts.js';
 import bodyMeasurementsRouter from './body-measurements.js';
+import diaryRouter from './diary.js';
 
 const router = Router();
 
@@ -20,5 +21,6 @@ router.use('/me', meRouter);
 router.use('/foods', foodsRouter);
 router.use('/workouts', workoutsRouter);
 router.use('/body-measurements', bodyMeasurementsRouter);
+router.use('/diary', diaryRouter);
 
 export default router;

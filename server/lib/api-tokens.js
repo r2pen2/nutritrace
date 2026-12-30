@@ -32,6 +32,11 @@ export const KNOWN_SCOPES = new Set([
   // integrations pushing smart-scale readings straight to the server
   // (BLE → HA → NT), skipping the phone/Health-Connect roundtrip.
   'write:body-measurements',
+  // write:diary unlocks POST /api/v1/diary/log: one spoken sentence
+  // ("250 ml whole milk") in, diary entries out. For voice assistants
+  // via Home Assistant and similar. Append-only: it can't read, edit or
+  // delete the diary.
+  'write:diary',
 ]);
 
 function _hash(raw) {

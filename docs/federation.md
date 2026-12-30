@@ -50,6 +50,7 @@ return `403 Forbidden`. Available scopes:
 | `read:foods`      | List + read foods owned by the user. Used by CookTrace (in private development). |
 | `write:workouts`  | Push completed workouts to the user's wellness data via `POST /api/v1/workouts`. Used by LiftTrace so its calorie estimates feed NutriTrace's dynamic-TDEE calculations. |
 | `write:body-measurements` | Push scale readings (weight, body composition) via `POST /api/v1/body-measurements`. Aimed at Home Assistant, Node-RED, Gadgetbridge and other headless integrations that pull data from BLE smart scales the phone can't see. |
+| `write:diary` | Add food or water to the diary from one spoken sentence via `POST /api/v1/diary/log`. Append-only. Aimed at voice assistants through Home Assistant. |
 
 Future scopes (`read:meals`, `read:diary`, etc.) will be added alongside
 the endpoints they unlock; gating tokens on scopes the server can't
@@ -250,6 +251,35 @@ curl -X POST https://nutritrace.example.com/api/v1/body-measurements \
 implemented — this phase is write-only, matching the "push from
 integration → NT is the source of truth" pattern. Read endpoints
 will be added on demand.
+
+### `POST /api/v1/diary/log`
+
+Scope: `write:diary`. Logs one spoken sentence, with no AI provider and no
+review step.
+
+```json
+{
+  "text":        "I just drank 250ml whole milk",
+  "date":        "2026-12-30",
+  "time":        "7:05 PM",
+  "external_id": "google-tasks:abc123"
+}
+```
+
+`text` and `date` (the user's local date) are required. `external_id` makes
+retries safe: the same id is logged once per day. `time` only labels water.
+
+- The meal is Snacks unless the sentence names one ("... for breakfast").
+- Foods come from the user's own list first, then Open Food Facts. A food found
+  there is added to the user's list, so it can be corrected once and reused.
+- "water" goes to the water log.
+- If any item can't be logged, nothing is saved.
+
+`201` returns `message`, a sentence that can be read aloud, plus `items`,
+`meal` and `calories`. `422` means the sentence can't be logged as said
+(`need_amount`, `not_found`, `no_food`, `bad_amount`, `unit_mismatch`, `empty`);
+`error` says why and retrying won't help. `503` (`lookup_failed`) means the food
+search is down; retry later.
 
 ---
 
