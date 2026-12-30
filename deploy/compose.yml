@@ -1,0 +1,31 @@
+# fit.joed.dev. Installed by .github/workflows/publish.yml to /opt/services/apps/nutritrace/compose.yml on glados.
+# Secrets: /opt/services/data/app-env/nutritrace.env. Data: /opt/services/data/app-assets/nutritrace.
+services:
+  nutritrace:
+    image: ghcr.io/r2pen2/nutritrace:${NUTRITRACE_IMAGE_TAG:-latest}
+    container_name: nutritrace
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    env_file:
+      - /opt/services/data/app-env/nutritrace.env
+    environment:
+      DB_PATH: /data/db/nutritrace.db
+      UPLOADS_PATH: /data/uploads
+      PORT: "3001"
+    volumes:
+      - /opt/services/data/app-assets/nutritrace/db:/data/db
+      - /opt/services/data/app-assets/nutritrace/uploads:/data/uploads
+    networks:
+      - proxy
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
+      traefik.enable: "true"
+      traefik.http.routers.nutritrace.rule: Host(`fit.joed.dev`)
+      traefik.http.routers.nutritrace.entrypoints: web
+      traefik.http.services.nutritrace.loadbalancer.server.port: "3001"
+      traefik.docker.network: proxy
+
+networks:
+  proxy:
+    external: true
